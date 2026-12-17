@@ -4,7 +4,7 @@ Forecast Great Britain's wind and solar output a day ahead, use those forecasts 
 power prices, then schedule a battery on the predicted prices. The final result will be the
 share of the perfect-foresight profit that the forecasts capture.
 
-**Status:** in progress. Data and definitions are done; no models yet.
+**Status:** in progress. The data is cleaned and the test period is fixed; no models yet.
 
 Every forecast uses only data published by 08:30 UTC the day before delivery, and is scored
 against the forecast NESO had published by the same time.
@@ -14,6 +14,7 @@ against the forecast NESO had published by the same time.
 | | Notebook | Contents |
 |---|---|---|
 | 01 | `01_data_and_definitions` | downloads, what each series measures, the benchmarks at the cut-off |
+| 02 | `02_clean_table_and_split` | train, validation and test periods, data faults, one half-hourly table |
 
 ## Running
 
