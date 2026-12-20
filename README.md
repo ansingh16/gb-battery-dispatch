@@ -4,9 +4,17 @@ Forecast Great Britain's wind and solar output a day ahead, use those forecasts 
 power prices, then schedule a battery on the predicted prices. The final result will be the
 share of the perfect-foresight profit that the forecasts capture.
 
-**Status:** in progress. The data is cleaned, the test period is fixed and the wind forecast is
-built. On the validation year it does not beat NESO's forecast on its own (MAE 1,104 MW against
-1,059), but the average of the two does (964 MW). The test period has not been touched.
+**Status:** in progress. The data is cleaned, the test period is fixed, and the wind and
+solar forecasts are built. The price forecast is next. The test period has not been touched.
+
+| Validation year, MAE | NESO | Model | Average of the two |
+|---|---|---|---|
+| Wind, all hours | 1,059 MW | 1,104 MW | **964 MW** |
+| Solar, daylight | 650 MW | 562 MW | **522 MW** |
+
+The wind model does not beat NESO's forecast on its own; the average does. The solar model does, but
+most of its gain is removing a bias in NESO's forecast: rescaling that forecast by its own recent
+error already gives 589 MW. The solar average uses the rescaled forecast.
 
 Every forecast uses only data published by 08:30 UTC the day before delivery, and is scored
 against the forecast NESO had published by the same time.
@@ -18,6 +26,7 @@ against the forecast NESO had published by the same time.
 | 01 | `01_data_and_definitions` | downloads, what each series measures, the benchmarks at the cut-off |
 | 02 | `02_clean_table_and_split` | train, validation and test periods, data faults, one half-hourly table |
 | 03 | `03_wind_forecast` | weather points from wind farm locations, archived weather forecasts at the cut-off, LightGBM against `WINDFOR` |
+| 04 | `04_solar_forecast` | radiation forecasts at solar farm locations, a capacity figure that lagged, LightGBM against NESO, intervals for wind |
 
 ## Running
 
@@ -26,7 +35,7 @@ uv sync
 uv run jupyter lab
 ```
 
-Notebooks 01 and 03 download everything they need, with no API keys. NESO's solar forecast archive is
+Notebooks 01 to 04 download everything they need, with no API keys. NESO's solar forecast archive is
 about 4 GB to download, cut to under 1 MB as it goes, and the server can be slow.
 
 ## Data
@@ -38,4 +47,4 @@ about 4 GB to download, cut to under 1 MB as it goes, and the server can be slow
 - [Open-Meteo](https://open-meteo.com): archived ECMWF and GFS forecasts and ERA5 reanalysis, CC BY 4.0
   (ERA5 contains modified Copernicus Climate Change Service information)
 - [Renewable Energy Planning Database](https://www.gov.uk/government/publications/renewable-energy-planning-database-quarterly-extract):
-  wind farm locations and sizes, Open Government Licence v3.0
+  wind and solar farm locations and sizes, Open Government Licence v3.0
