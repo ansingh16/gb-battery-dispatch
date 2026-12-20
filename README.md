@@ -4,8 +4,8 @@ Forecast Great Britain's wind and solar output a day ahead, use those forecasts 
 power prices, then schedule a battery on the predicted prices. The final result will be the
 share of the perfect-foresight profit that the forecasts capture.
 
-**Status:** in progress. The data is cleaned, the test period is fixed, and the wind and
-solar forecasts are built. The price forecast is next. The test period has not been touched.
+**Status:** in progress. The data is cleaned, the test period is fixed, and the wind,
+solar and price forecasts are built. The battery is next. No model has been run on the test period.
 
 | Validation year, MAE | NESO | Model | Average of the two |
 |---|---|---|---|
@@ -15,6 +15,16 @@ solar forecasts are built. The price forecast is next. The test period has not b
 The wind model does not beat NESO's forecast on its own; the average does. The solar model does, but
 most of its gain is removing a bias in NESO's forecast: rescaling that forecast by its own recent
 error already gives 589 MW. The solar average uses the rescaled forecast.
+
+| Validation year | Price MAE, £/MWh | Daily spread captured |
+|---|---|---|
+| Mean of the last seven days | 23.68 | 75% |
+| LightGBM without wind and solar forecasts | 19.31 | 77% |
+| LightGBM with demand, wind and solar forecasts | **15.70** | **82%** |
+
+The wind forecast brings the gain; solar adds nothing, because it is already taken off the demand
+forecast. The price is the APX market index, a stand-in for the day-ahead auction. "Spread captured"
+compares the forecast's four dearest and four cheapest half hours of each day with the best possible.
 
 Every forecast uses only data published by 08:30 UTC the day before delivery, and is scored
 against the forecast NESO had published by the same time.
@@ -27,6 +37,7 @@ against the forecast NESO had published by the same time.
 | 02 | `02_clean_table_and_split` | train, validation and test periods, data faults, one half-hourly table |
 | 03 | `03_wind_forecast` | weather points from wind farm locations, archived weather forecasts at the cut-off, LightGBM against `WINDFOR` |
 | 04 | `04_solar_forecast` | radiation forecasts at solar farm locations, a capacity figure that lagged, LightGBM against NESO, intervals for wind |
+| 05 | `05_price_forecast` | what moves the price, baselines that were known at the cut-off, LightGBM with and without wind and solar, intervals |
 
 ## Running
 
@@ -37,6 +48,9 @@ uv run jupyter lab
 
 Notebooks 01 to 04 download everything they need, with no API keys. NESO's solar forecast archive is
 about 4 GB to download, cut to under 1 MB as it goes, and the server can be slow.
+
+Notebook 05 also needs the demand forecasts from
+[gb-demand-forecast](https://github.com/ansingh16/gb-demand-forecast), built in a folder next to this one.
 
 ## Data
 
