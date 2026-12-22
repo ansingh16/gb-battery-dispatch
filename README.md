@@ -5,7 +5,8 @@ power prices, then schedule a battery on the predicted prices. The final result 
 share of the perfect-foresight profit that the forecasts capture.
 
 **Status:** in progress. The data is cleaned, the test period is fixed, and the wind,
-solar and price forecasts are built. The battery is next. No model has been run on the test period.
+solar and price forecasts and the battery schedules are built, and every choice is frozen in
+`frozen_choices.json`. The single test run is next. No model has been run on the test period.
 
 | Validation year, MAE | NESO | Model | Average of the two |
 |---|---|---|---|
@@ -26,6 +27,17 @@ The wind forecast brings the gain; solar adds nothing, because it is already tak
 forecast. The price is the APX market index, a stand-in for the day-ahead auction. "Spread captured"
 compares the forecast's four dearest and four cheapest half hours of each day with the best possible.
 
+| Validation year, 1 MW / 2 MWh battery | Profit, £ | Share of the best possible |
+|---|---|---|
+| Fixed daily schedule | 14,651 | 39.7% |
+| Mean of the last seven days | 22,725 | 61.5% |
+| **The price forecast** | **25,759** | **69.8%** (95% interval 65.7% to 74.1%) |
+| Perfect foresight | 36,922 | 100% |
+
+The battery is scheduled one day at a time by a mixed-integer programme, settled at actual prices, with
+90% round-trip efficiency, at most two cycles a day and an assumed £10/MWh degradation cost. It only
+trades energy, so these profits are not comparable with published battery revenues.
+
 Every forecast uses only data published by 08:30 UTC the day before delivery, and is scored
 against the forecast NESO had published by the same time.
 
@@ -38,6 +50,7 @@ against the forecast NESO had published by the same time.
 | 03 | `03_wind_forecast` | weather points from wind farm locations, archived weather forecasts at the cut-off, LightGBM against `WINDFOR` |
 | 04 | `04_solar_forecast` | radiation forecasts at solar farm locations, a capacity figure that lagged, LightGBM against NESO, intervals for wind |
 | 05 | `05_price_forecast` | what moves the price, baselines that were known at the cut-off, LightGBM with and without wind and solar, intervals |
+| 06 | `06_battery` | the battery as a MILP, hand-worked checks, capture rates of five strategies, frozen choices |
 
 ## Running
 

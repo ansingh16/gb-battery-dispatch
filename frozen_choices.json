@@ -1,0 +1,64 @@
+{
+  "written": "2026-12-22, after validation, before any test-period result",
+  "periods": {
+    "train_to": "2024-11-30",
+    "validation": [
+      "2024-12-01",
+      "2025-11-30"
+    ],
+    "test": [
+      "2025-12-01",
+      "2026-11-30"
+    ]
+  },
+  "cut_off": "08:30 UTC on the day before delivery",
+  "refit": "monthly, on data up to two days before the month",
+  "wind": {
+    "model": "LightGBM on share of NESO capacity, ECMWF IFS 0.25 deg _previous_day2 100 m wind at 20 REPD points",
+    "training": "ERA5 from June 2023, archived forecasts from 8 March 2024",
+    "inputs": "with calendar",
+    "loss": "absolute",
+    "price_input": "mean of the model and WINDFOR",
+    "intervals": "error quantiles by forecast level (fifths), errors from April 2024 up to two days before the month"
+  },
+  "solar": {
+    "model": "LightGBM on output over capacity implied by the last 28 days, ECMWF radiation at 12 REPD points",
+    "training": "ERA5 from June 2021, archived forecasts from 8 March 2024",
+    "loss": "absolute",
+    "price_input": "mean of the model and NESO's forecast rescaled by its last 28 days; the model alone if NESO is missing"
+  },
+  "price": {
+    "model": "LightGBM predicting the price itself",
+    "training_from": "2023-06-01",
+    "loss": "absolute",
+    "inputs": "demand, wind and solar forecasts with residual-demand shape, price lags known at the cut-off, calendar",
+    "demand": "gb-demand-forecast monthly refits (point forecast)",
+    "demand_test": "its test_forecasts.parquet as published (to 2026-11-17), then 2026-11-18 to 2026-11-30 from a rerun of its backtest on data refreshed on 2026-12-22, kept only for those days (data/processed/demand_forecast_ext_2026-11.parquet)",
+    "intervals": "quantile LightGBM of past out-of-sample errors"
+  },
+  "battery": {
+    "power_mw": 1.0,
+    "energy_mwh": 2.0,
+    "round_trip": 0.9,
+    "start_mwh": 1.0,
+    "cycles_per_day": 2.0,
+    "degradation_per_mwh": 10.0,
+    "solver": "HiGHS MILP via scipy, one day at a time",
+    "planning_degradation_per_mwh": {
+      "perfect foresight": 10.0,
+      "fixed daily schedule": 10.0,
+      "two days before": 10.0,
+      "last seven days": 10.0,
+      "forecast": 10.0
+    }
+  },
+  "strategies": {
+    "perfect foresight": "price",
+    "fixed daily schedule": "fixed",
+    "two days before": "price_d2",
+    "last seven days": "price_week_mean",
+    "forecast": "price_forecast"
+  },
+  "fixed_schedule_prices": "mean price per clock half hour, June 2023 to November 2024",
+  "headline": "capture rate of the forecast strategy against perfect foresight, test period, days with every price"
+}
