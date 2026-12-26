@@ -1,0 +1,264 @@
+{
+  "period": [
+    "2025-12-01",
+    "2026-11-30"
+  ],
+  "days_scored_battery": 362,
+  "wind_mw": {
+    "NESO (WINDFOR)": {
+      "MAE": 971.9503,
+      "MAE / mean": 0.0972,
+      "bias": 13.8573,
+      "RMSE": 1276.8683,
+      "minus NESO (WINDFOR)": null,
+      "low": null,
+      "high": null
+    },
+    "model": {
+      "MAE": 1146.6696,
+      "MAE / mean": 0.1146,
+      "bias": 212.078,
+      "RMSE": 1544.7407,
+      "minus NESO (WINDFOR)": 174.7193,
+      "low": 118.2928,
+      "high": 232.9407
+    },
+    "average": {
+      "MAE": 960.4313,
+      "MAE / mean": 0.096,
+      "bias": 112.9677,
+      "RMSE": 1276.3538,
+      "minus NESO (WINDFOR)": -11.519,
+      "low": -42.2534,
+      "high": 19.5233
+    }
+  },
+  "solar_daylight_mw": {
+    "NESO": {
+      "MAE": 793.9999,
+      "MAE / mean": 0.1685,
+      "bias": -272.0804,
+      "RMSE": 1144.2627,
+      "minus NESO": null,
+      "low": null,
+      "high": null
+    },
+    "NESO, rescaled": {
+      "MAE": 722.7144,
+      "MAE / mean": 0.1534,
+      "bias": -24.7006,
+      "RMSE": 1056.7196,
+      "minus NESO": -71.2856,
+      "low": -103.9787,
+      "high": -38.7258
+    },
+    "model": {
+      "MAE": 539.066,
+      "MAE / mean": 0.1144,
+      "bias": -20.3086,
+      "RMSE": 809.9785,
+      "minus NESO": -254.934,
+      "low": -308.457,
+      "high": -202.6747
+    },
+    "average, rescaled": {
+      "MAE": 553.9425,
+      "MAE / mean": 0.1176,
+      "bias": -22.5046,
+      "RMSE": 805.4432,
+      "minus NESO": -240.0575,
+      "low": -278.8491,
+      "high": -202.1552
+    }
+  },
+  "price_gbp_per_mwh": {
+    "last seven days, mean": {
+      "MAE": 26.4026,
+      "MAE / mean": 0.2348,
+      "bias": -1.6691,
+      "RMSE": 38.6519,
+      "minus last seven days, mean": null,
+      "low": null,
+      "high": null,
+      "spread captured": 0.7571
+    },
+    "two days before": {
+      "MAE": 30.7138,
+      "MAE / mean": 0.2731,
+      "bias": -0.6664,
+      "RMSE": 47.0575,
+      "minus last seven days, mean": 4.3112,
+      "low": 2.4628,
+      "high": 6.17,
+      "spread captured": 0.5806
+    },
+    "a week before": {
+      "MAE": 32.0287,
+      "MAE / mean": 0.2848,
+      "bias": -2.3109,
+      "RMSE": 49.0125,
+      "minus last seven days, mean": 5.6261,
+      "low": 3.9258,
+      "high": 7.3501,
+      "spread captured": 0.5896
+    },
+    "model": {
+      "MAE": 23.3676,
+      "MAE / mean": 0.2078,
+      "bias": -13.5325,
+      "RMSE": 32.3458,
+      "minus last seven days, mean": -3.035,
+      "low": -4.6779,
+      "high": -1.4305,
+      "spread captured": 0.7791
+    }
+  },
+  "price_intervals": {
+    "50%": {
+      "coverage": 0.4032,
+      "mean width, £/MWh": 27.1784
+    },
+    "80%": {
+      "coverage": 0.682,
+      "mean width, £/MWh": 51.387
+    },
+    "90%": {
+      "coverage": 0.8003,
+      "mean width, £/MWh": 66.3932
+    }
+  },
+  "battery": {
+    "perfect foresight": {
+      "profit, £": 40056.7285,
+      "capture rate": 1.0,
+      "low": 1.0,
+      "high": 1.0,
+      "forecast minus this": -0.3737,
+      "gap low": -0.4085,
+      "gap high": -0.342,
+      "cycles a day": 1.4083,
+      "days with a loss": 0.0,
+      "validation capture": 1.0
+    },
+    "fixed daily schedule": {
+      "profit, £": 12358.5591,
+      "capture rate": 0.3085,
+      "low": 0.2668,
+      "high": 0.3491,
+      "forecast minus this": 0.3178,
+      "gap low": 0.2663,
+      "gap high": 0.3687,
+      "cycles a day": 1.2635,
+      "days with a loss": 102.0,
+      "validation capture": 0.3968
+    },
+    "two days before": {
+      "profit, £": 15563.8115,
+      "capture rate": 0.3885,
+      "low": 0.3371,
+      "high": 0.4365,
+      "forecast minus this": 0.2378,
+      "gap low": 0.1914,
+      "gap high": 0.2859,
+      "cycles a day": 1.4083,
+      "days with a loss": 101.0,
+      "validation capture": 0.3285
+    },
+    "last seven days": {
+      "profit, £": 24587.2721,
+      "capture rate": 0.6138,
+      "low": 0.5733,
+      "high": 0.651,
+      "forecast minus this": 0.0125,
+      "gap low": -0.0242,
+      "gap high": 0.0506,
+      "cycles a day": 1.3288,
+      "days with a loss": 54.0,
+      "validation capture": 0.6155
+    },
+    "forecast": {
+      "profit, £": 25089.318,
+      "capture rate": 0.6263,
+      "low": 0.5915,
+      "high": 0.658,
+      "forecast minus this": 0.0,
+      "gap low": 0.0,
+      "gap high": 0.0,
+      "cycles a day": 1.2683,
+      "days with a loss": 51.0,
+      "validation capture": 0.6977
+    }
+  },
+  "battery_by_season": {
+    "1 winter": {
+      "best possible, £": 4442.6556,
+      "forecast, £": 2482.0336,
+      "fixed daily schedule": 0.3308,
+      "two days before": 0.237,
+      "last seven days": 0.452,
+      "forecast": 0.5587
+    },
+    "2 spring": {
+      "best possible, £": 9764.7255,
+      "forecast, £": 6331.5623,
+      "fixed daily schedule": 0.2758,
+      "two days before": 0.3322,
+      "last seven days": 0.5744,
+      "forecast": 0.6484
+    },
+    "3 summer": {
+      "best possible, £": 10932.1508,
+      "forecast, £": 6856.6861,
+      "fixed daily schedule": 0.0787,
+      "two days before": 0.3212,
+      "last seven days": 0.5948,
+      "forecast": 0.6272
+    },
+    "4 autumn": {
+      "best possible, £": 14917.1966,
+      "forecast, £": 9419.036,
+      "fixed daily schedule": 0.4917,
+      "two days before": 0.5199,
+      "last seven days": 0.7017,
+      "forecast": 0.6314
+    }
+  },
+  "extras": {
+    "headline: £10/MWh, 90%, two cycles": {
+      "best possible, £": 40056.7285,
+      "forecast, £": 25089.318,
+      "capture, forecast": 0.6263,
+      "capture, seven-day mean": 0.6138
+    },
+    "no degradation cost": {
+      "best possible, £": 51067.6571,
+      "forecast, £": 35433.653,
+      "capture, forecast": 0.6939,
+      "capture, seven-day mean": 0.6764
+    },
+    "£20/MWh": {
+      "best possible, £": 31557.1662,
+      "forecast, £": 17461.9907,
+      "capture, forecast": 0.5533,
+      "capture, seven-day mean": 0.4929
+    },
+    "round trip 85%": {
+      "best possible, £": 34184.2641,
+      "forecast, £": 19859.013,
+      "capture, forecast": 0.5809,
+      "capture, seven-day mean": 0.5346
+    },
+    "round trip 95%": {
+      "best possible, £": 46700.619,
+      "forecast, £": 31261.9703,
+      "capture, forecast": 0.6694,
+      "capture, seven-day mean": 0.6583
+    },
+    "one cycle a day": {
+      "best possible, £": 35807.1446,
+      "forecast, £": 23116.9338,
+      "capture, forecast": 0.6456,
+      "capture, seven-day mean": 0.618
+    }
+  }
+}
