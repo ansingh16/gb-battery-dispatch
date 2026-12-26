@@ -1,45 +1,117 @@
 # GB battery dispatch
 
-Forecast Great Britain's wind and solar output a day ahead, use those forecasts to predict
-power prices, then schedule a battery on the predicted prices. The final result will be the
-share of the perfect-foresight profit that the forecasts capture.
+Forecast Great Britain's wind and solar output a day ahead, use those forecasts to predict power prices, then
+schedule a battery on the predicted prices. The result is the share of the perfect-foresight profit that the
+forecasts capture.
 
-**Status:** in progress. The data is cleaned, the test period is fixed, and the wind,
-solar and price forecasts and the battery schedules are built, and every choice is frozen in
-`frozen_choices.json`. The single test run is next. No model has been run on the test period.
+**The answer, on a year the models had never seen (December 2025 to November 2026): 62.6%.** That is twice what a
+fixed daily schedule earns (30.9%), but only 1.3 points more than repeating the average of the last seven days
+(61.4%), a gap that cannot be told apart from zero (95% interval -2.4 to +5.1 points). On the validation year the
+gap was 8 points.
 
-| Validation year, MAE | NESO | Model | Average of the two |
+| Battery of 1 MW / 2 MWh, 362 days | Profit, £ | Share of the best possible (95% interval) | On validation |
 |---|---|---|---|
-| Wind, all hours | 1,059 MW | 1,104 MW | **964 MW** |
-| Solar, daylight | 650 MW | 562 MW | **522 MW** |
+| Perfect foresight | 40,057 | 100% | 100% |
+| **The price forecast** | **25,089** | **62.6%** (59.2 to 65.8) | 69.8% |
+| Mean of the last seven days | 24,587 | 61.4% (57.3 to 65.1) | 61.5% |
+| Same half hour two days before | 15,564 | 38.9% (33.7 to 43.7) | 32.8% |
+| Fixed daily schedule | 12,359 | 30.9% (26.7 to 34.9) | 39.7% |
 
-The wind model does not beat NESO's forecast on its own; the average does. The solar model does, but
-most of its gain is removing a bias in NESO's forecast: rescaling that forecast by its own recent
-error already gives 589 MW. The solar average uses the rescaled forecast.
+**Why it fell short.** Prices rose from £84/MWh in winter to £160 in autumn 2026, above any season the model had been
+trained on. It ran £13.53/MWh too low over the year and £26.30 too low in autumn, where it fell behind the
+seven-day mean. In the other three seasons it was ahead.
 
-| Validation year | Price MAE, £/MWh | Daily spread captured |
-|---|---|---|
-| Mean of the last seven days | 23.68 | 75% |
-| LightGBM without wind and solar forecasts | 19.31 | 77% |
-| LightGBM with demand, wind and solar forecasts | **15.70** | **82%** |
+![Profit by month and running total](reports/test_profit.png)
 
-The wind forecast brings the gain; solar adds nothing, because it is already taken off the demand
-forecast. The price is the APX market index, a stand-in for the day-ahead auction. "Spread captured"
-compares the forecast's four dearest and four cheapest half hours of each day with the best possible.
+## Rules
 
-| Validation year, 1 MW / 2 MWh battery | Profit, £ | Share of the best possible |
-|---|---|---|
-| Fixed daily schedule | 14,651 | 39.7% |
-| Mean of the last seven days | 22,725 | 61.5% |
-| **The price forecast** | **25,759** | **69.8%** (95% interval 65.7% to 74.1%) |
-| Perfect foresight | 36,922 | 100% |
+- **One cut-off.** Every forecast uses only what was published by 08:30 UTC the day before delivery, and is scored
+  against what NESO had published by the same time.
+- **One test run.** Models and battery settings were chosen on December 2024 to November 2025 and written to
+  [`frozen_choices.json`](frozen_choices.json), committed before the test period was touched. Notebook 07 reads that
+  file, first reproduces the validation results exactly, then runs the test period. Nothing was changed afterwards.
+- **Out-of-sample inputs only.** The price model is trained on wind, solar and demand forecasts, never on fitted or
+  actual values. Models are refitted monthly.
+- **The price is a stand-in.** It is the APX market index, not the day-ahead auction itself.
 
-The battery is scheduled one day at a time by a mixed-integer programme, settled at actual prices, with
-90% round-trip efficiency, at most two cycles a day and an assumed £10/MWh degradation cost. It only
-trades energy, so these profits are not comparable with published battery revenues.
+## Forecasts
 
-Every forecast uses only data published by 08:30 UTC the day before delivery, and is scored
-against the forecast NESO had published by the same time.
+| Mean absolute error | Benchmark | Validation: benchmark / model / average | Test: benchmark / model / average |
+|---|---|---|---|
+| Wind, MW | NESO `WINDFOR` | 1,059 / 1,104 / **964** | 972 / 1,147 / **960** |
+| Solar in daylight, MW | NESO embedded forecast | 650 / 562 / **522** | 794 / **539** / 554 |
+| Price, £/MWh | mean of the last seven days | 23.68 / **15.70** / - | 26.40 / **23.37** / - |
+
+- **Wind does not beat NESO.** The model alone is 175 MW worse on the test year (118 to 233). Averaged with `WINDFOR` it is
+  12 MW better, with an interval that includes zero (-42 to +20 MW).
+- **Solar does,** by 255 MW (203 to 308). The average in the table is with NESO's forecast rescaled by its own last 28 days.
+- **Price beats the seven-day mean by £3.04/MWh** (1.43 to 4.68), down from £7.98 on validation. Its intervals are too narrow:
+  the 90% interval held 80.0% of prices.
+- **What the price model uses.** On validation, adding the wind forecast cut the price error from £19.31 to £15.61. Solar added
+  nothing, because it is already taken off National Demand.
+
+## The battery
+
+Each day is a mixed-integer programme solved with HiGHS: when to charge and discharge at the forecast prices, settled at
+the actual ones. The battery is 90% efficient over a round trip, runs at most two cycles a day, starts and ends each day half
+full, and pays an assumed £10 of wear per MWh delivered.
+
+| Test year, other assumptions | Best possible, £ | Forecast | Seven-day mean |
+|---|---|---|---|
+| As above | 40,057 | 62.6% | 61.4% |
+| No cost of wear | 51,068 | 69.4% | 67.6% |
+| £20/MWh of wear | 31,557 | 55.3% | 49.3% |
+| Round trip 85% | 34,184 | 58.1% | 53.5% |
+| Round trip 95% | 46,701 | 66.9% | 65.8% |
+| One cycle a day | 35,807 | 64.6% | 61.8% |
+
+These rows are extras, run after the headline and without intervals.
+
+## Problems caught and how they were fixed
+
+| # | Problem | How it was caught | Fix | Effect | Notebook |
+|---|---|---|---|---|---|
+| 1 | Metered wind is what is left after NESO turns farms down, but `WINDFOR` forecasts what they could produce | The benchmark looked 1,368 MW too high in 2026 | Added the curtailed volumes back to the target | Bias of the benchmark +1,368 to -71 MW | 01 |
+| 2 | `PV_Live` labels the end of each half hour, not the start | Compared error at each possible offset | Moved labels back 30 minutes | Error against NESO 373 to 266 MW | 01 |
+| 3 | 80 false wind readings of zero or near zero during feed outages | 98% fell on weekdays and 90% between 09:00 and 14:00, which wind does not do | Treated as missing, interpolated, never scored | No model trained or scored on them | 02 |
+| 4 | The planning database puts Dogger Bank A and B 135 km north of the site | A 2.4 GW weather point in empty sea on the map | Used the published location | Weather read at the right place for the largest farm | 03 |
+| 5 | NESO's solar capacity figure ran 5 to 20% low for years | Training on more history made the bias worse, +352 MW | Capacity implied by the last 28 days of output and radiation | Bias +13 MW | 04 |
+| 6 | An 88 MW gain over NESO's solar forecast looked like modelling skill | Rescaled NESO's forecast by its own recent error | Reported next to the model as a second benchmark | 61 of the 88 MW was bias that one line of arithmetic removes | 04 |
+| 7 | "Same time yesterday" is a common price baseline, but most of yesterday is not known at 08:30 | Checked the time each input was published | Used two days before | Would have flattered the baseline by £3.69/MWh | 05 |
+| 8 | An input for the change over two hours looked past midnight, into a forecast not yet made | Overwrote every later value and compared inputs | Kept it within the day; the check is now a unit test | Error £15.53 to £15.70/MWh, and solar's small apparent gain vanished | 05 |
+| 9 | Refreshing the demand data for the last 13 days also changed forecasts already published | Compared old and new files | Kept the published file, used the refresh for the missing days only | Up to 1,452 MW of hindsight kept out of the test | 07 |
+| 10 | The package gave 62.7% where the notebook gave 62.6% | Compared every forecast, not just the headline | One midnight radiation value was missing in one and zero in the other, on the last day before the test. The package now cuts its data where the notebooks did | Price forecasts that differed by up to £4.94/MWh are now the same | package |
+
+## Package
+
+`src/gb_battery` holds the chosen models and the battery, with 40 tests. CI runs Ruff and pytest on every push.
+
+| Module | Contents |
+|---|---|
+| `periods` | local days of 46, 48 or 50 half hours, clock slots, lookups by day |
+| `backtest` | monthly refits on data up to two days before each month |
+| `wind`, `solar`, `price` | inputs and forecasts; error-based price intervals |
+| `battery` | the daily schedule as a MILP, settlement, strategies |
+| `evaluation` | errors, capture rates and day-level bootstrap intervals |
+| `pipeline` | rebuilds the test run, or the validation year with `--validation` |
+
+The tests include seven schedules worked out by hand, clock-change days, and the timing rule: prices, forecasts and output
+published after the cut-off are overwritten, and no input may change.
+
+## Running
+
+```
+uv sync
+uv run jupyter lab                            # notebooks 01 to 07, in order
+uv run python -m gb_battery.pipeline          # the same test run from the package, about 4 minutes
+uv run pytest
+uv run --group app streamlit run app.py       # one page to look at any test day
+```
+
+The notebooks download everything they need, with no API keys. NESO's solar forecast archive is about 4 GB to download, cut
+to under 1 MB as it goes, and the server can be slow. Notebooks 05 and 07 also need the demand forecasts from
+[gb-demand-forecast](https://github.com/ansingh16/gb-demand-forecast), built in a folder next to this one. The last 13 days of
+demand forecasts come from a rerun of that project on refreshed data, which is not in either repository.
 
 ## Notebooks
 
@@ -47,23 +119,21 @@ against the forecast NESO had published by the same time.
 |---|---|---|
 | 01 | `01_data_and_definitions` | downloads, what each series measures, the benchmarks at the cut-off |
 | 02 | `02_clean_table_and_split` | train, validation and test periods, data faults, one half-hourly table |
-| 03 | `03_wind_forecast` | weather points from wind farm locations, archived weather forecasts at the cut-off, LightGBM against `WINDFOR` |
-| 04 | `04_solar_forecast` | radiation forecasts at solar farm locations, a capacity figure that lagged, LightGBM against NESO, intervals for wind |
-| 05 | `05_price_forecast` | what moves the price, baselines that were known at the cut-off, LightGBM with and without wind and solar, intervals |
+| 03 | `03_wind_forecast` | weather points from wind farm locations, archived weather forecasts, LightGBM against `WINDFOR` |
+| 04 | `04_solar_forecast` | radiation at solar farm locations, a capacity figure that lagged, LightGBM against NESO, intervals for wind |
+| 05 | `05_price_forecast` | what moves the price, fair baselines, LightGBM with and without wind and solar, intervals |
 | 06 | `06_battery` | the battery as a MILP, hand-worked checks, capture rates of five strategies, frozen choices |
+| 07 | `07_test_run` | the single test run, results by season, other assumptions |
 
-## Running
+## Limits
 
-```
-uv sync
-uv run jupyter lab
-```
-
-Notebooks 01 to 04 download everything they need, with no API keys. NESO's solar forecast archive is
-about 4 GB to download, cut to under 1 MB as it goes, and the server can be slow.
-
-Notebook 05 also needs the demand forecasts from
-[gb-demand-forecast](https://github.com/ansingh16/gb-demand-forecast), built in a folder next to this one.
+- One test year, and it held a large rise in prices. It is one sample of the market.
+- The test period is now used. Predicting the price relative to its recent level might follow such a rise better; it lost on
+  validation, and trying it again needs a later year to test on.
+- Wholesale energy only: no balancing, ancillary services or capacity payments, so these profits are not comparable with
+  published battery revenues. The battery is assumed not to move the price.
+- Efficiency, the cycle limit and the cost of wear are assumptions. Each day stands alone, so nothing is carried overnight.
+- Solar inputs use `PV_Live` output that was revised after the day, and farm opening dates come from a 2026 list.
 
 ## Data
 
