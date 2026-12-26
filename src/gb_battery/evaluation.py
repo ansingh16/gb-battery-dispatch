@@ -1,17 +1,22 @@
-"""Errors, day-level bootstrap intervals and capture rates."""
+"""Errors, capture rates and their bootstrap intervals, from resampling whole days or blocks of days."""
 
 import numpy as np
 import pandas as pd
 
 
-def _draws(n, repeats=10_000):
-    return np.random.default_rng(0).integers(0, n, size=(repeats, n))
+def _draws(n, repeats=10_000, block=1):
+    """Row numbers of each resample. Blocks of consecutive days keep errors that last for days together."""
+    rng = np.random.default_rng(0)
+    if block == 1:
+        return rng.integers(0, n, size=(repeats, n))
+    starts = rng.integers(0, n, size=(repeats, -(-n // block)))
+    return ((starts[:, :, None] + np.arange(block)) % n).reshape(repeats, -1)[:, :n]
 
 
-def mae_difference(a, b, days):
-    """Mean of |a| minus mean of |b|, with a 95% interval from resampling whole days."""
+def mae_difference(a, b, days, block=1):
+    """Mean of |a| minus mean of |b|, with a 95% interval from resampling days, or blocks of days."""
     gap = (a.abs() - b.abs()).groupby(days).agg(["sum", "size"]).to_numpy()
-    sample = gap[_draws(len(gap))].sum(axis=1)
+    sample = gap[_draws(len(gap), block=block)].sum(axis=1)
     sample = sample[:, 0] / sample[:, 1]
     return gap[:, 0].sum() / gap[:, 1].sum(), np.percentile(sample, 2.5), np.percentile(sample, 97.5)
 
@@ -29,8 +34,11 @@ def scores(rows, actual, forecasts, reference):
     return out
 
 
-def capture(profit, best):
-    """Total profit over the best possible, with a 95% interval from resampling whole days."""
-    draws = _draws(len(best))
+def capture(profit, best, block=1):
+    """Total profit over the best possible, with a 95% interval from resampling days, or blocks of days.
+
+    With the difference of two profits as the first argument, it gives the gap between two capture rates.
+    """
+    draws = _draws(len(best), block=block)
     sample = profit.to_numpy()[draws].sum(axis=1) / best.to_numpy()[draws].sum(axis=1)
     return profit.sum() / best.sum(), np.percentile(sample, 2.5), np.percentile(sample, 97.5)
