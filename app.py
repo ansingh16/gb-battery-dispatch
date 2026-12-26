@@ -44,7 +44,7 @@ forecasts, daily, schedules = load()
 st.title("Scheduling a battery on a day-ahead price forecast")
 first, last = (pd.Timestamp(d) for d in metrics["period"])
 st.markdown(
-    f"A 1 MW / 2 MWh battery in Great Britain, {first:%B %Y} to {last:%B %Y}, scheduled with what was known at "
+    f"A 1 MW / 2 MWh battery in Great Britain, {first:%B %Y} to {last:%B %Y}, scheduled at a cut-off of "
     "08:30 UTC the day before and settled at actual prices. The price is the APX market index, a stand-in for the "
     "day-ahead auction. Wholesale energy only."
 )
